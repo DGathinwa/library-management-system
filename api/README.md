@@ -124,3 +124,8 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+# Library Management System
+
+## Schema Decisions
+In this project, the `Book` model references the `Genre` model using a foreign key (`genreId`) rather than embedding the genre directly into the book. Because PostgreSQL is a relational database, storing a `genreId` prevents duplicate text and ensures that updates to genre details propagate cleanly across all associated catalog items.
