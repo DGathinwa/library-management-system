@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
+import { useReadingList } from '../context/ReadingListContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { readingList, dispatch } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -63,6 +65,7 @@ export default function BookDetail() {
   }
 
   const isAvailable = book.availableCopies > 0;
+  const isSaved = readingList.some((item) => item.id === book.id);
 
   return (
     <div className="space-y-6">
@@ -74,19 +77,38 @@ export default function BookDetail() {
       </Link>
 
       <article className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-            {book.genre?.name || 'General'}
-          </span>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              isAvailable
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-rose-50 text-rose-700'
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+              {book.genre?.name || 'General'}
+            </span>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                isAvailable
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-rose-50 text-rose-700'
+              }`}
+            >
+              {isAvailable ? 'Available for Borrowing' : 'Currently Unavailable'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              dispatch({
+                type: isSaved ? 'REMOVE_BOOK' : 'ADD_BOOK',
+                payload: isSaved ? book.id : book,
+              })
+            }
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              isSaved
+                ? 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                : 'bg-indigo-600 text-white hover:bg-indigo-700'
             }`}
           >
-            {isAvailable ? 'Available for Borrowing' : 'Currently Unavailable'}
-          </span>
+            {isSaved ? 'Remove from Reading List' : '+ Add to Reading List'}
+          </button>
         </div>
 
         <h1 className="mt-4 text-3xl font-bold text-slate-900">{book.title}</h1>
