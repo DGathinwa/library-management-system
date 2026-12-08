@@ -39,6 +39,13 @@ export default function Navbar() {
             Book a Space
           </Link>
 
+          {user?.role === 'LIBRARIAN' && (
+  
+          <Link to="/admin" className="font-semibold text-amber-700 hover:text-amber-800">
+                  Admin
+          </Link>
+        )}
+
           {isAuthenticated ? (
             <div className="flex items-center gap-3 border-l border-slate-200 pl-4">
               <span className="text-xs text-slate-500">

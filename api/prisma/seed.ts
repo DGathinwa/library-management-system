@@ -1,38 +1,46 @@
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
+
 const prisma = new PrismaClient();
 
 async function main() {
-  const scifi = await prisma.genre.create({ data: { name: 'Science Fiction' } });
-  const fantasy = await prisma.genre.create({ data: { name: 'Fantasy' } });
-  const mystery = await prisma.genre.create({ data: { name: 'Mystery' } });
-  const history = await prisma.genre.create({ data: { name: 'History' } });
+  // 1. Seed Librarian & Patron test accounts
+  const librarianPassword = await bcrypt.hash('Librarian123!', 10);
+  await prisma.user.upsert({
+    where: { email: 'librarian@library.com' },
+    update: {},
+    create: {
+      email: 'librarian@library.com',
+      name: 'Alex Librarian',
+      password: librarianPassword,
+      role: 'LIBRARIAN',
+    },
+  });
 
-  const books = [
-    { title: 'Dune', author: 'Frank Herbert', genreId: scifi.id },
-    { title: 'Foundation', author: 'Isaac Asimov', genreId: scifi.id },
-    { title: 'Neuromancer', author: 'William Gibson', genreId: scifi.id },
-    { title: 'Snow Crash', author: 'Neal Stephenson', genreId: scifi.id },
-    
-    { title: 'The Hobbit', author: 'J.R.R. Tolkien', genreId: fantasy.id },
-    { title: 'Mistborn', author: 'Brandon Sanderson', genreId: fantasy.id },
-    { title: 'The Name of the Wind', author: 'Patrick Rothfuss', genreId: fantasy.id },
-    { title: 'Eragon', author: 'Christopher Paolini', genreId: fantasy.id },
-    
-    { title: 'And Then There Were None', author: 'Agatha Christie', genreId: mystery.id },
-    { title: 'The Girl with the Dragon Tattoo', author: 'Stieg Larsson', genreId: mystery.id },
-    { title: 'Gone Girl', author: 'Gillian Flynn', genreId: mystery.id },
-    { title: 'The Da Vinci Code', author: 'Dan Brown', genreId: mystery.id },
-    
-    { title: 'Sapiens', author: 'Yuval Noah Harari', genreId: history.id },
-    { title: 'Guns, Germs, and Steel', author: 'Jared Diamond', genreId: history.id },
-    { title: '1776', author: 'David McCullough', genreId: history.id },
+  // 2. Seed 4 Study Spaces
+  const spaces = [
+    { name: 'Quiet Study Room A', capacity: 4, description: 'Silent individual and small-group room' },
+    { name: 'Collaborative Pod B', capacity: 6, description: 'Whiteboard and HDMI display equipped' },
+    { name: 'Digital Media Lab C', capacity: 2, description: 'Dual-monitor workstation booth' },
+    { name: 'Reading Alcove D', capacity: 1, description: 'Private solo reading desk' },
   ];
 
-  for (const book of books) {
-    await prisma.book.create({ data: book });
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: {},
+      create: space,
+    });
   }
+
+  console.log('Spaces and Librarian account seeded!');
 }
 
 main()
-  .catch((e) => { console.error(e); process.exit(1); })
-  .finally(async () => { await prisma.$disconnect(); });
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

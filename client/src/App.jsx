@@ -39,6 +39,14 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/admin"
+                element={
+                 <ProtectedRoute>
+                   <AdminDashboardPage />
+                 </ProtectedRoute>
+      }
+              />
             </Routes>
           </main>
         </div>
