@@ -44,7 +44,8 @@ export class BookingsController {
   }
 
   @Patch(['bookings/:id/cancel', 'admin/bookings/:id/cancel'])
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('LIBRARIAN')
   cancel(@Param('id', ParseIntPipe) id: number) {
     return this.bookingsService.cancel(id);
   }
